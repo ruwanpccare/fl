@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ගුණ කිරීමේ රේස් කාර්</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b5e20;color:#fff;touch-action:none;
+  font-family:"Iskoola Pota","Noto Sans Sinhala","Nirmala UI","Segoe UI",system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#stats{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;font-size:clamp(14px,3.6vw,19px);font-weight:700;gap:6px}
+#stats span{background:rgba(0,0,0,.45);padding:4px 10px;border-radius:12px;white-space:nowrap}
+#q{background:rgba(0,0,0,.6);border:3px solid #ffd166;border-radius:18px;padding:4px 26px;
+  font-size:clamp(30px,8vw,54px);font-weight:800;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.ib{pointer-events:auto;background:rgba(0,0,0,.45);border:0;color:#fff;font-size:18px;border-radius:12px;padding:4px 10px;cursor:pointer}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(20px,5vw,32px);font-weight:800;
+  background:rgba(0,0,0,.7);padding:10px 22px;border-radius:16px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;z-index:3}
+#toast.show{opacity:1}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,15,10,.88);padding:14px;z-index:5;overflow:auto}
+.hidden{display:none!important}
+.card{background:linear-gradient(160deg,#37474f,#1c262b);border:2px solid rgba(255,255,255,.25);border-radius:24px;padding:22px 20px;
+  width:100%;max-width:460px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:100%;overflow:auto}
+h1{margin:0 0 6px;font-size:clamp(26px,7vw,36px)}
+h2{margin:0 0 10px}
+p.sub{margin:0 0 14px;opacity:.85;line-height:1.5}
+.lbl{margin:14px 0 6px;font-weight:700;opacity:.9}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-width:46px;height:46px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;
+  font-size:20px;font-weight:800;cursor:pointer;padding:0 12px;font-family:inherit}
+.chip.on{background:#ffd166;color:#1a1a2e;border-color:#ffd166}
+.car{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.4);cursor:pointer;padding:0}
+.car.on{border-color:#fff;box-shadow:0 0 0 3px #ffd166}
+.btn{margin-top:16px;width:100%;padding:14px;border:0;border-radius:16px;font-size:20px;font-weight:800;cursor:pointer;
+  background:linear-gradient(180deg,#ffd54f,#ffb300);color:#3b2a00;font-family:inherit}
+.btn.alt{background:rgba(255,255,255,.15);color:#fff;margin-top:10px;font-size:17px}
+.hint{margin-top:12px;font-size:13px;opacity:.7;line-height:1.5}
+.big{font-size:44px;font-weight:900;color:#ffd166;margin:6px 0}
+.miss{margin:10px 0 0;padding:10px;background:rgba(0,0,0,.3);border-radius:14px;font-size:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="stats">
+    <span>⭐ <b id="score">0</b></span>
+    <span id="lives">❤️❤️❤️</span>
+    <span>🔥 <b id="streak">0</b></span>
+    <span>මට්ටම <b id="level">1</b></span>
+    <button class="ib" id="mute" aria-label="sound">🔊</button>
+    <button class="ib" id="pauseBtn" aria-label="pause">⏸</button>
+  </div>
+  <div id="q">2 × 3 = ?</div>
+</div>
+<div id="toast"></div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1>🏎️ ගුණ කිරීමේ රේස් කාර්</h1>
+    <p class="sub">ප්‍රශ්නයට නිවැරදි පිළිතුර ඇති මාර්ගයට රථය ධාවනය කරන්න!</p>
+    <div class="lbl">පුහුණු විය යුතු ගුණ කිරීමේ වගු</div>
+    <div class="row" id="chips"></div>
+    <div class="row" style="margin-top:8px"><button class="chip" id="allBtn" style="font-size:15px">සියල්ල</button></div>
+    <div class="lbl">වේගය</div>
+    <div class="row" id="speeds">
+      <button class="chip" data-s="0.7">ලේසි</button>
+      <button class="chip on" data-s="1">මධ්‍යම</button>
+      <button class="chip" data-s="1.5">අමාරු</button>
+    </div>
+    <div class="lbl">රථයේ පාට</div>
+    <div class="row" id="cars"></div>
+    <button class="btn" id="startBtn">රේස් එක අරඹන්න 🏁</button>
+    <div class="hint">මාර්ගය වෙනස් කිරීමට අදාළ මාර්ගය මත ක්ලික් / ස්පර්ශ කරන්න.<br>යතුරුපුවරුව: ← → (හෝ A / D), විරාමයට P.</div>
+    <div class="hint" id="bestMenu"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pause">
+  <div class="card">
+    <h2>⏸ විරාමය</h2>
+    <button class="btn" id="resumeBtn">දිගටම කරගෙන යන්න</button>
+    <button class="btn alt" id="pauseMenuBtn">මුල් පිටුව</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="over">
+  <div class="card">
+    <h2>රේස් එක අවසන්!</h2>
+    <div>ඔබේ ලකුණු</div>
+    <div class="big" id="finalScore">0</div>
+    <div id="bestOver"></div>
+    <div id="missBox" class="miss hidden"></div>
+    <button class="btn" id="againBtn">නැවත රේස් කරන්න 🔁</button>
+    <button class="btn alt" id="overMenuBtn">මුල් පිටුව</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var cv=$('c'),ctx=cv.getContext('2d');
+var W=0,H=0,DPR=1,rw,lw,roadX,carY,carW,carH;
+function layout(){
+  rw=Math.min(W*.94,520);lw=rw/3;roadX=(W-rw)/2;
+  carY=H-Math.max(95,H*.17);carW=Math.min(lw*.5,70);carH=carW*1.9;
+}
+function resize(){
+  DPR=window.devicePixelRatio||1;W=window.innerWidth;H=window.innerHeight;
+  cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);layout();
+}
+window.addEventListener('resize',resize);resize();
+
+/* ---------- settings / storage ---------- */
+var sel=new Set([2,3,4,5]),speedMul=1,muted=false,best=0;
+var CARCOLS=['#e53935','#1e88e5','#fdd835','#43a047','#8e24aa'],carCol=CARCOLS[0];
+try{best=parseInt(localStorage.getItem('mulcar_best')||'0',10)||0;}catch(e){}
+function showBest(){$('bestMenu').textContent=best?('හොඳම ලකුණු: '+best):'';}
+showBest();
+
+var chips=$('chips');
+for(var i=2;i<=12;i++){(function(n){
+  var b=document.createElement('button');
+  b.className='chip'+(sel.has(n)?' on':'');b.textContent=n;
+  b.onclick=function(){
+    if(sel.has(n)){if(sel.size>1)sel.delete(n);}else sel.add(n);
+    b.classList.toggle('on',sel.has(n));
+  };
+  chips.appendChild(b);
+})(i);}
+$('allBtn').onclick=function(){
+  for(var n=2;n<=12;n++)sel.add(n);
+  var cs=chips.children;for(var k=0;k<cs.length;k++)cs[k].classList.add('on');
+};
+var sp=$('speeds').children;
+for(var s=0;s<sp.length;s++){(function(btn){
+  btn.onclick=function(){
+    for(var k=0;k<sp.length;k++)sp[k].classList.remove('on');
+    btn.classList.add('on');speedMul=parseFloat(btn.getAttribute('data-s'));
+  };
+})(sp[s]);}
+var carBox=$('cars');
+CARCOLS.forEach(function(c,idx){
+  var b=document.createElement('button');b.className='car'+(idx===0?' on':'');b.style.background=c;
+  b.setAttribute('aria-label','car colour');
+  b.onclick=function(){carCol=c;var all=carBox.children;for(var k=0;k<all.length;k++)all[k].classList.remove('on');b.classList.add('on');};
+  carBox.appendChild(b);
+});
+
+/* ---------- audio ---------- */
+var ac=null;
+function initAudio(){
+  try{
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+  }catch(e){}
+}
+function beep(f,d,type,v,slide){
+  if(!ac||muted)return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);
+    g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+function sfx(k){
+  if(k==='move')beep(300,.06,'square',.04,100);
+  else if(k==='ok'){beep(660,.12,'triangle',.18);setTimeout(function(){beep(990,.18,'triangle',.18)},90);}
+  else if(k==='lvl'){beep(520,.1,'triangle',.18);setTimeout(function(){beep(780,.1,'triangle',.18)},100);setTimeout(function(){beep(1040,.2,'triangle',.18)},200);}
+  else beep(160,.35,'sawtooth',.14,-80);
+}
+$('mute').onclick=function(){muted=!muted;$('mute').textContent=muted?'🔇':'🔊';};
+
+/* ---------- game state ---------- */
+var running=false,paused=false;
+var score,lives,streak,level,correctCount,q,rows,parts,missed,lane,carX,off,boost,shake,flash,last,down=false;
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function makeChoices(a,b){
+  var ans=a*b,set=[ans];
+  var c=shuffle([ans+a,ans-a,ans+b,ans-b,a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,ans+10,ans-10,ans+1,ans-1]);
+  for(var i=0;i<c.length&&set.length<3;i++){if(c[i]>0&&set.indexOf(c[i])<0)set.push(c[i]);}
+  var k=2;while(set.length<3){if(set.indexOf(ans+k)<0)set.push(ans+k);k++;}
+  return shuffle(set);
+}
+function baseSpeed(){return Math.max(150,H*.3)*speedMul*(1+.07*(level-1));}
+
+function newQuestion(){
+  var arr=Array.from(sel);
+  var a=arr[rnd(0,arr.length-1)],b=rnd(2,12);
+  if(Math.random()<.5){var t=a;a=b;b=t;}
+  q={a:a,b:b,ans:a*b};
+  var vals=makeChoices(a,b);
+  rows.push({y:-40,vals:vals,ok:vals.indexOf(q.ans),res:false,chosen:-1,good:false,ans:q.ans});
+  $('q').textContent=q.a+' × '+q.b+' = ?';
+}
+
+function updateHUD(){
+  $('score').textContent=score;$('streak').textContent=streak;$('level').textContent=level;
+  var h='';for(var i=0;i<3;i++)h+=i<lives?'❤️':'🖤';$('lives').textContent=h;
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},1700);
+}
+function burst(x,y,col){
+  for(var i=0;i<24;i++){
+    var an=Math.random()*Math.PI*2,s=60+Math.random()*240;
+    parts.push({x:x,y:y,vx:Math.cos(an)*s,vy:Math.sin(an)*s-80,life:.7+Math.random()*.4,col:col});
+  }
+}
+function noteMiss(){var s=q.a+' × '+q.b+' = '+q.ans;if(missed.indexOf(s)<0)missed.push(s);}
+
+function start(){
+  initAudio();
+  score=0;lives=3;streak=0;level=1;correctCount=0;
+  rows=[];parts=[];missed=[];lane=1;off=0;boost=0;shake=0;flash=0;
+  carX=roadX+lw*1.5;
+  $('menu').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');
+  paused=false;newQuestion();updateHUD();
+  if(!running){running=true;last=performance.now();requestAnimationFrame(loop);}
+}
+function gameOver(){
+  running=false;
+  if(score>best){best=score;try{localStorage.setItem('mulcar_best',String(best));}catch(e){}}
+  $('finalScore').textContent=score;
+  $('bestOver').textContent='හොඳම ලකුණු: '+best;
+  var mb=$('missBox');
+  if(missed.length){
+    mb.classList.remove('hidden');
+    mb.innerHTML='<b>නැවත පුහුණු විය යුතු ගුණ කිරීම්</b><br>'+missed.slice(0,8).join('<br>');
+  }else mb.classList.add('hidden');
+  showBest();
+  setTimeout(function(){$('over').classList.remove('hidden');},600);
+}
+function toMenu(){
+  running=false;paused=false;
+  $('over').classList.add('hidden');$('pause').classList.add('hidden');$('menu').classList.remove('hidden');showBest();
+}
+function togglePause(){
+  if(!running)return;
+  paused=!paused;$('pause').classList.toggle('hidden',!paused);
+  if(!paused)last=performance.now();
+}
+
+/* ---------- controls ---------- */
+function setLane(n){
+  n=Math.max(0,Math.min(2,n));
+  if(n!==lane){lane=n;sfx('move');}
+}
+function laneFromX(x){return Math.max(0,Math.min(2,Math.floor((x-roadX)/lw)));}
+cv.addEventListener('pointerdown',function(e){
+  e.preventDefault();initAudio();down=true;
+  if(running&&!paused)setLane(laneFromX(e.clientX));
+});
+cv.addEventListener('pointermove',function(e){
+  if(down&&running&&!paused)setLane(laneFromX(e.clientX));
+});
+window.addEventListener('pointerup',function(){down=false;});
+window.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(!running||paused){if(k==='p'||k==='P'||k==='Escape')togglePause();return;}
+  if(k==='ArrowLeft'||k==='a'||k==='A'){setLane(lane-1);e.preventDefault();}
+  else if(k==='ArrowRight'||k==='d'||k==='D'){setLane(lane+1);e.preventDefault();}
+  else if(k==='p'||k==='P'||k==='Escape')togglePause();
+});
+
+/* ---------- logic ---------- */
+function boardH(){return Math.min(76,lw*.62);}
+
+function update(dt){
+  shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*2.5);boost=Math.max(0,boost-dt*1.4);
+  var spd=baseSpeed()*(1+boost*.35);
+  off+=spd*dt;
+  var tx=roadX+lw*(lane+.5);
+  carX+=(tx-carX)*Math.min(1,dt*12);
+  var i,r,bh=boardH();
+  for(i=0;i<rows.length;i++){rows[i].y+=spd*dt;}
+  for(i=0;i<rows.length&&running;i++){
+    r=rows[i];
+    if(!r.res&&r.y+bh/2>=carY-carH/2){
+      r.res=true;r.chosen=lane;
+      if(lane===r.ok){
+        r.good=true;streak++;
+        score+=10+Math.min(streak-1,10)*2;correctCount++;boost=1;
+        burst(carX,carY-carH/2,'#7CFFB2');sfx('ok');
+        if(correctCount%5===0){level++;toast('🚀 මට්ටම '+level);sfx('lvl');}
+      }else{
+        lives--;streak=0;shake=14;flash=1;
+        burst(carX,carY-carH/2,'#ff6b6b');sfx('bad');noteMiss();
+        toast('නිවැරදි පිළිතුර: '+q.a+' × '+q.b+' = '+q.ans);
+      }
+      updateHUD();
+      if(lives<=0){gameOver();}else{newQuestion();}
+    }
+  }
+  rows=rows.filter(function(r){return r.y<H+bh;});
+  for(i=0;i<parts.length;i++){var p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt;}
+  parts=parts.filter(function(p){return p.life>0;});
+}
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function drawCar(x,y,w,h,col,tilt,flame){
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
+  ctx.fillStyle='rgba(0,0,0,.3)';rr(-w/2+4,-h/2+6,w,h,10);ctx.fill();
+  if(flame>0){
+    ctx.fillStyle='#ff9800';ctx.beginPath();ctx.moveTo(-w*.25,h/2);ctx.lineTo(0,h/2+h*.45*flame);ctx.lineTo(w*.25,h/2);ctx.fill();
+    ctx.fillStyle='#fff176';ctx.beginPath();ctx.moveTo(-w*.12,h/2);ctx.lineTo(0,h/2+h*.25*flame);ctx.lineTo(w*.12,h/2);ctx.fill();
+  }
+  ctx.fillStyle='#111';
+  rr(-w/2-5,-h*.34,8,h*.22,3);ctx.fill();rr(w/2-3,-h*.34,8,h*.22,3);ctx.fill();
+  rr(-w/2-5,h*.14,8,h*.22,3);ctx.fill();rr(w/2-3,h*.14,8,h*.22,3);ctx.fill();
+  ctx.fillStyle=col;rr(-w/2,-h/2,w,h,w*.28);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='rgba(20,30,50,.85)';rr(-w*.36,-h*.2,w*.72,h*.2,6);ctx.fill();
+  rr(-w*.34,h*.12,w*.68,h*.14,5);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';rr(-w*.06,-h*.48,w*.12,h*.96,4);ctx.fill();
+  ctx.fillStyle='#fff59d';
+  ctx.beginPath();ctx.arc(-w*.3,-h*.44,w*.08,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.arc(w*.3,-h*.44,w*.08,0,6.283);ctx.fill();
+  ctx.restore();
+}
+function drawTree(x,y,s){
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x+4,y+5,s,0,6.283);ctx.fill();
+  ctx.fillStyle='#1b5e20';ctx.beginPath();ctx.arc(x,y,s,0,6.283);ctx.fill();
+  ctx.fillStyle='#43a047';ctx.beginPath();ctx.arc(x-s*.2,y-s*.2,s*.6,0,6.283);ctx.fill();
+}
+
+function draw(){
+  ctx.save();
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  /* grass */
+  ctx.fillStyle='#2e7d32';ctx.fillRect(-20,-20,W+40,H+40);
+  var i,gap=150,n=Math.ceil(H/gap)+2,oy=((off%gap)+gap)%gap;
+  /* trees */
+  for(i=-1;i<n;i++){
+    var ty=i*gap+oy;
+    var sL=16+((i*7)%3+3)*3,sR=16+((i*5)%3+3)*3;
+    var lx=roadX-14-sL-((i*37)%40),rx=roadX+rw+14+sR+((i*53)%40);
+    if(lx>-sL)drawTree(lx,ty+((i*29)%50),sL);
+    if(rx<W+sR)drawTree(rx,ty+((i*41)%50)+60,sR);
+  }
+  /* road */
+  ctx.fillStyle='#37474f';ctx.fillRect(roadX,-20,rw,H+40);
+  ctx.fillStyle='#fff';ctx.fillRect(roadX-5,-20,8,H+40);ctx.fillRect(roadX+rw-3,-20,8,H+40);
+  var dash=50,dgap=40,period=dash+dgap,o2=((off%period)+period)%period;
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(var l=1;l<3;l++){
+    for(var y=-period+o2;y<H+period;y+=period){ctx.fillRect(roadX+lw*l-3,y,6,dash);}
+  }
+  /* boards */
+  var bh=boardH();
+  for(i=0;i<rows.length;i++){
+    var r=rows[i];
+    for(var k=0;k<3;k++){
+      var bx=roadX+lw*k+lw*.07,bw=lw*.86;
+      var fill='#1565c0';
+      if(r.res){if(k===r.ok)fill='#2e9e45';else if(k===r.chosen)fill='#d32f2f';else fill='#455a64';}
+      ctx.fillStyle='rgba(0,0,0,.3)';rr(bx+3,r.y-bh/2+5,bw,bh,14);ctx.fill();
+      ctx.fillStyle=fill;rr(bx,r.y-bh/2,bw,bh,14);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='800 '+Math.round(bh*.58)+'px "Segoe UI",system-ui,sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(r.vals[k]),bx+bw/2,r.y+2);
+    }
+  }
+  /* player car */
+  drawCar(carX,carY,carW,carH,carCol,(carX-(roadX+lw*(lane+.5)))*-.004,boost);
+  /* particles */
+  for(i=0;i<parts.length;i++){
+    var p=parts[i];ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6));
+    ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,4,0,6.283);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(flash>0){ctx.fillStyle='rgba(255,0,0,'+(flash*.25)+')';ctx.fillRect(-20,-20,W+40,H+40);}
+  ctx.restore();
+}
+
+function loop(now){
+  if(!running){draw();return;}
+  var dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused)update(dt);
+  draw();
+  if(running)requestAnimationFrame(loop);
+}
+
+$('startBtn').onclick=start;
+$('againBtn').onclick=start;
+$('resumeBtn').onclick=togglePause;
+$('pauseBtn').onclick=togglePause;
+$('pauseMenuBtn').onclick=toMenu;
+$('overMenuBtn').onclick=toMenu;
+
+/* idle background behind the menu */
+rows=[];parts=[];lane=1;off=0;boost=0;shake=0;flash=0;carX=roadX+lw*1.5;
+draw();
+})();
+</script>
+</body>
+</html>
