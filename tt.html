@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinhala Typing Tutor – සිංහල ටයිප් පුහුණුව</title>
+<style>
+:root{
+  --bg:#f3f6f4; --card:#ffffff; --text:#1f2a2e; --muted:#6b7b80; --line:#d5dfdb;
+  --accent:#0b7a5b; --accent-soft:#d7f1e8; --ok:#1b8a3a; --okbg:#dff5e5; --bad:#d32f2f;
+  --f-lp:#f9c0c8; --f-lr:#fcd9a6; --f-lm:#f6ee9c; --f-li:#c2e5a8; --f-th:#e0e0e0;
+  --f-ri:#a9dcf0; --f-rm:#c5b9ee; --f-rr:#efb9e3; --f-rp:#b8e6d8;
+  --si-font:"Iskoola Pota","Nirmala UI","Noto Sans Sinhala","Noto Serif Sinhala","Abhaya Libre","FM Abhaya","Sinhala MN","Sinhala Sangam MN","Gemunu Libre",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10181a;--card:#182326;--text:#e6efec;--muted:#93a6a3;--line:#2c3c3f;--accent:#3fc79b;--accent-soft:#163f33;--ok:#6fdc8c;--okbg:#18402a;--bad:#ff6b6b}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--accent);color:#fff}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{font-family:var(--si-font);font-size:2rem;background:#fff;color:var(--accent);width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;line-height:1}
+.brand h1{margin:0;font-size:1.25rem}
+.brand p{margin:2px 0 0;font-size:.8rem;opacity:.9}
+.toggles{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem}
+.toggles label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:16px;padding:16px;max-width:1250px;margin:auto}
+aside{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 20px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.stage{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 6px 6px}
+.stage:first-child{margin-top:4px}
+.lesson-btn{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--text);padding:7px 8px;border-radius:9px;font-size:.88rem}
+.lesson-btn:hover{background:var(--accent-soft)}
+.lesson-btn.active{background:var(--accent);color:#fff}
+.lid{font-weight:700;min-width:28px}
+.lt{flex:1}
+.ls{font-size:.75rem;color:#e0a800;letter-spacing:1px}
+.lesson-btn.active .ls{color:#ffe28a}
+main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.intro summary{cursor:pointer;font-weight:600}
+.intro p,.intro li{font-size:.92rem;line-height:1.55;color:var(--muted)}
+.intro ul{margin:6px 0 0;padding-left:20px}
+.lhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.crumb{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.lhead h2{margin:2px 0 4px;font-size:1.3rem}
+.lhead p{margin:0;color:var(--muted);font-size:.92rem}
+.btns{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:1.4rem}
+.stat span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+#startHint{font-size:.88rem;color:var(--muted);margin-bottom:8px}
+#practice{font-family:var(--si-font);font-size:2.1rem;line-height:2;min-height:120px}
+.line{margin:4px 0;padding:2px 6px;border-radius:10px}
+.line.active{background:var(--accent-soft)}
+.gloss{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted);line-height:1.2;margin:0 0 4px}
+.word{display:inline-block;white-space:nowrap}
+.cl{display:inline-block;position:relative}
+.cl.done{color:var(--ok)}
+.cl.cur{background:var(--accent-soft);border-bottom:4px solid var(--accent);border-radius:4px}
+.sp{display:inline-block;color:var(--line);font-size:1.1rem;padding:0 .35em}
+.sp.done{color:var(--ok)}
+.sp.cur{background:var(--accent-soft);border-bottom:4px solid var(--accent);color:var(--accent)}
+.drill .cl{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:3rem;height:4.2rem;border:2px solid var(--line);border-radius:12px;margin:2px;background:var(--card);line-height:1.2;padding:0 6px}
+.drill .cl.done{background:var(--okbg);border-color:var(--ok)}
+.drill .cl.cur{border-color:var(--accent);background:var(--accent-soft)}
+.drill .cl i{font-style:normal;font-family:system-ui,sans-serif;font-size:.7rem;color:var(--muted);line-height:1}
+body.nohint .drill .cl i{display:none}
+.shake{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#msg{min-height:1.2em;font-size:.85rem;color:var(--bad);margin-top:4px}
+#echoWrap{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;font-size:.8rem;color:var(--muted)}
+#echo{font-family:var(--si-font);font-size:1.6rem;line-height:1.8;color:var(--text);min-height:2.4rem;word-break:break-word}
+.kbwrap{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap}
+#nextkey{flex:0 0 190px;border:2px dashed var(--line);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#nextkey .big{font-size:2.4rem;font-weight:700;line-height:1}
+#nextkey .si{font-family:var(--si-font);font-size:2rem;line-height:1.5}
+#nextkey .fi{font-size:.85rem}
+#nextkey .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #0003}
+#nextkey .shift{font-size:.8rem;color:var(--bad);font-weight:600}
+body.nohint #nextkey{visibility:hidden}
+#kbBox{flex:1 1 520px;min-width:0}
+.kb{display:flex;flex-direction:column;gap:5px;user-select:none}
+.krow{display:flex;gap:5px}
+.key{position:relative;flex:1 1 0;min-width:0;height:54px;border-radius:8px;background:#eceff1;color:#222;border:1px solid #9fb0b8;border-bottom-width:3px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;line-height:1;overflow:hidden}
+.key .lat{position:absolute;left:5px;top:3px;font-size:.62rem;color:#455a64;font-family:system-ui,sans-serif}
+.key .sh{position:absolute;right:5px;top:1px;font-size:.85rem;color:#37474f;font-family:var(--si-font)}
+.key .un{font-size:1.25rem;font-family:var(--si-font)}
+.key.plain{align-items:center;padding:0;font-size:.7rem;font-family:system-ui,sans-serif;color:#455a64}
+.key.bump::after{content:'';position:absolute;bottom:2px;left:50%;width:14px;margin-left:-7px;height:2px;background:#546e7a;border-radius:2px}
+.f-lp{background:var(--f-lp)}.f-lr{background:var(--f-lr)}.f-lm{background:var(--f-lm)}.f-li{background:var(--f-li)}
+.f-ri{background:var(--f-ri)}.f-rm{background:var(--f-rm)}.f-rr{background:var(--f-rr)}.f-rp{background:var(--f-rp)}.f-th{background:var(--f-th)}
+.key.next{outline:3px solid #e53935;box-shadow:0 0 0 5px rgba(229,57,53,.25);animation:pulse 1s infinite;z-index:1}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(229,57,53,.08)}}
+.key.down{transform:translateY(2px);filter:brightness(.88)}
+.key.err{background:#ef9a9a!important}
+body.nokb #kbBox{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1px solid #0003;display:inline-block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal[hidden]{display:none}
+.modal .box{background:var(--card);color:var(--text);border-radius:18px;padding:26px;max-width:420px;width:100%;text-align:center}
+.modal h3{margin:0 0 6px;font-size:1.5rem}
+.stars{font-size:2.2rem;color:#e0a800;letter-spacing:4px}
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.mstats b{display:block;font-size:1.3rem}
+.mstats span{font-size:.72rem;color:var(--muted);text-transform:uppercase}
+.mbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.note{font-size:.8rem;color:var(--muted)}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:static;max-height:240px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  #practice{font-size:1.6rem}
+  .key{height:40px}
+  .key .un{font-size:1rem}
+  .key .sh,.key .lat{font-size:.55rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">අ</div>
+    <div><h1>Sinhala Typing Tutor</h1><p>සිංහල ටයිප් පුහුණුව · Wijesekara (SLS 1134) layout · works offline</p></div>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="optKb"> On-screen keyboard</label>
+    <label><input type="checkbox" id="optHints"> Key hints</label>
+    <label><input type="checkbox" id="optSound"> Error sound</label>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="side" aria-label="Lessons"></aside>
+  <main>
+    <section class="card intro">
+      <details>
+        <summary>How to use this tutor</summary>
+        <ul>
+          <li>Use a computer with a physical keyboard. Rest your fingers on the home row: left hand <b>A S D F</b>, right hand <b>J K L ;</b>, thumbs on Space. The small bumps on F and J help you find your place.</li>
+          <li>Each key shows its normal Sinhala letter (big) and its Shift letter (small, top right). The red-outlined key is the one to press next; the colour tells you which finger to use.</li>
+          <li>Mistakes do not move you forward – press the right key to continue. Finish with 85% accuracy or better to pass a lesson.</li>
+          <li>The tutor reads the physical key you press, so you do <b>not</b> need to install a Sinhala keyboard. Standalone vowel signs are shown with a dotted circle (◌).</li>
+          <li>If Sinhala letters appear as empty boxes, install a Sinhala font (for example Noto Sans Sinhala). Press <b>Esc</b> to restart a lesson.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card lhead">
+      <div>
+        <div class="crumb" id="crumb"></div>
+        <h2 id="lTitle"></h2>
+        <p id="lDesc"></p>
+      </div>
+      <div class="btns">
+        <button class="btn" id="btnRestart">↻ Restart (Esc)</button>
+        <button class="btn primary" id="btnNext">Next lesson ▶</button>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><b id="sTime">0:00</b><span>Time</span></div>
+      <div class="stat"><b id="sSpeed">–</b><span>Words / min</span></div>
+      <div class="stat"><b id="sAcc">100%</b><span>Accuracy</span></div>
+      <div class="stat"><b id="sErr">0</b><span>Mistakes</span></div>
+    </section>
+    <div class="bar"><i id="pbar"></i></div>
+
+    <section class="card">
+      <div id="startHint">Press the highlighted key to begin. The timer starts with your first key.</div>
+      <div id="practice" lang="si"></div>
+      <div id="msg"></div>
+      <div id="echoWrap"><div>You typed:</div><div id="echo" lang="si"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="kbwrap">
+        <div id="nextkey"></div>
+        <div id="kbBox"><div class="kb" id="kb"></div><div class="legend" id="legend"></div></div>
+      </div>
+    </section>
+    <p class="note">Layout reference: Sinhala Wijesekara-compatible keymap (SLS 1134). Content is for practice; sentence meanings are shown in English underneath.</p>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="box">
+    <h3 id="mTitle"></h3>
+    <div class="stars" id="mStars"></div>
+    <div class="mstats">
+      <div><b id="mSpeed"></b><span>Words / min</span></div>
+      <div><b id="mAcc"></b><span>Accuracy</span></div>
+      <div><b id="mTime"></b><span>Time</span></div>
+    </div>
+    <p id="mText" class="note"></p>
+    <div class="mbtns">
+      <button class="btn" id="mAgain">Try again</button>
+      <button class="btn primary" id="mNext">Next lesson ▶ (Enter)</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="padding:20px">Please enable JavaScript to use the typing tutor.</p></noscript>
+
+<script>
+/* ================= PURE LOGIC (also testable in Node) ================= */
+const KEYMAP = {
+  KeyQ:['ු','ූ'], KeyW:['අ','උ'], KeyE:['ැ','ෑ'], KeyR:['ර','ඍ'], KeyT:['එ','ඔ'],
+  KeyY:['හ','ශ'], KeyU:['ම','ඹ'], KeyI:['ස','ෂ'], KeyO:['ද','ධ'], KeyP:['ච','ඡ'],
+  BracketLeft:['ඤ','ඥ'], BracketRight:[';',':'],
+  KeyA:['්','ෟ'], KeyS:['ි','ී'], KeyD:['ා','ෘ'], KeyF:['ෙ','ෆ'], KeyG:['ට','ඨ'],
+  KeyH:['ය',null], KeyJ:['ව',null], KeyK:['න','ණ'], KeyL:['ක','ඛ'], Semicolon:['ත','ථ'],
+  Quote:['.',','],
+  KeyZ:["'",'"'], KeyX:['ං','ඞ'], KeyC:['ජ','ඣ'], KeyV:['ඩ','ඪ'], KeyB:['ඉ','ඊ'], KeyN:['බ','භ'], KeyM:['ප','ඵ'],
+  Comma:['ල','ළ'], Period:['ග','ඝ'], Slash:['/','?']
+};
+const FINGER = {
+  Backquote:'lp',Digit1:'lp',Tab:'lp',KeyQ:'lp',CapsLock:'lp',KeyA:'lp',ShiftLeft:'lp',KeyZ:'lp',
+  Digit2:'lr',KeyW:'lr',KeyS:'lr',KeyX:'lr',
+  Digit3:'lm',KeyE:'lm',KeyD:'lm',KeyC:'lm',
+  Digit4:'li',Digit5:'li',KeyR:'li',KeyT:'li',KeyF:'li',KeyG:'li',KeyV:'li',KeyB:'li',
+  Digit6:'ri',Digit7:'ri',KeyY:'ri',KeyU:'ri',KeyH:'ri',KeyJ:'ri',KeyN:'ri',KeyM:'ri',
+  Digit8:'rm',KeyI:'rm',KeyK:'rm',Comma:'rm',
+  Digit9:'rr',KeyO:'rr',KeyL:'rr',Period:'rr',
+  Digit0:'rp',Minus:'rp',Equal:'rp',Backspace:'rp',BracketLeft:'rp',BracketRight:'rp',Backslash:'rp',
+  Semicolon:'rp',Quote:'rp',Enter:'rp',Slash:'rp',ShiftRight:'rp',
+  Space:'th'
+};
+const FINGER_NAME = {lp:'Left pinky',lr:'Left ring finger',lm:'Left middle finger',li:'Left index finger',
+  ri:'Right index finger',rm:'Right middle finger',rr:'Right ring finger',rp:'Right pinky',th:'Thumb'};
+const FINGER_VAR = {lp:'--f-lp',lr:'--f-lr',lm:'--f-lm',li:'--f-li',ri:'--f-ri',rm:'--f-rm',rr:'--f-rr',rp:'--f-rp',th:'--f-th'};
+const isRightHand = code => ['ri','rm','rr','rp'].includes(FINGER[code]);
+
+const REV = {};
+for (const [code, pair] of Object.entries(KEYMAP)) {
+  if (pair[0]) REV[pair[0]] = {code, shift:false, ch:pair[0]};
+  if (pair[1]) REV[pair[1]] = {code, shift:true,  ch:pair[1]};
+}
+REV[' '] = {code:'Space', shift:false, ch:' '};
+
+const isMark = ch => /^[\u0DCA\u0DCF-\u0DDF\u0DF2\u0DF3]$/.test(ch);
+const CLUSTER_RE = /[\u0D85-\u0DC6][\u0DCA\u0DCF-\u0DDF\u0DF2\u0DF3]*|[\s\S]/gu;
+
+/* logical Unicode text -> list of key strokes (prefix vowels are typed BEFORE the consonant) */
+function strokesFor(str){
+  const cs = Array.from(str), out = [];
+  for (let i = 0; i < cs.length; i++){
+    const c = cs[i], cp = c.codePointAt(0);
+    if (cp >= 0x0D85 && cp <= 0x0DC6 && i + 1 < cs.length){
+      const n = cs[i+1].codePointAt(0);
+      const seq = {
+        0x0DD9:['ෙ',c], 0x0DDA:['ෙ',c,'්'], 0x0DDB:['ෙ','ෙ',c],
+        0x0DDC:['ෙ',c,'ා'], 0x0DDD:['ෙ',c,'ා','්'], 0x0DDE:['ෙ',c,'ෟ']
+      }[n];
+      if (seq){ out.push(...seq); i++; continue; }
+    }
+    out.push(c);
+  }
+  return out.map(ch => { const r = REV[ch]; if (!r) throw new Error('No key for ' + ch); return Object.assign({}, r); });
+}
+
+/* typed characters -> text as it appears on screen (mimics a Sinhala input method) */
+function compose(chars){
+  let out = '', pend = 0;
+  for (const ch of chars){
+    const cp = ch.codePointAt(0);
+    if (ch === 'ෙ'){ pend++; continue; }
+    if (cp >= 0x0D85 && cp <= 0x0DC6){ out += ch; if (pend){ out += (pend >= 2 ? 'ෛ' : 'ෙ'); pend = 0; } continue; }
+    if (ch === 'ා' && out.endsWith('ෙ')){ out = out.slice(0,-1) + 'ො'; continue; }
+    if (ch === '්' && out.endsWith('ො')){ out = out.slice(0,-1) + 'ෝ'; continue; }
+    if (ch === '්' && out.endsWith('ෙ')){ out = out.slice(0,-1) + 'ේ'; continue; }
+    if (ch === 'ෟ' && out.endsWith('ෙ')){ out = out.slice(0,-1) + 'ෞ'; continue; }
+    out += ch;
+  }
+  if (pend) out += '◌' + (pend >= 2 ? 'ෛ' : 'ෙ');
+  return out;
+}
+
+/* ---- lesson data ---- */
+const H_R = ['KeyJ','KeyK','KeyL','Semicolon'];
+const H_L = ['KeyA','KeyS','KeyD','KeyF'];
+const R_HOME = ['KeyH', ...H_R], L_HOME = [...H_L, 'KeyG'];
+const R_TOP = ['KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft'], L_TOP = ['KeyQ','KeyW','KeyE','KeyR','KeyT'];
+const R_BOT = ['KeyN','KeyM','Comma','Period'], L_BOT = ['KeyZ','KeyX','KeyC','KeyV','KeyB'];
+const ALL_HOME = [...L_HOME, ...R_HOME];
+const ALL_LETTER_KEYS = Object.keys(KEYMAP).filter(k => !['Quote','Slash','BracketRight'].includes(k));
+
+const WORDS_EASY = ['කතා','ගස','මල්','ගම','නම','පාන්','කෑම','ගෙදර','වතුර','පොත','අම්මා','තාත්තා','ලොකු','පොඩි','බලන්න','යමු','කමු','සතුටු','රට','අපි','මම','ඔබ'];
+const WORDS_MORE = ['ඉස්කෝලේ','කුරුල්ලා','උදේ','මිනිසා','ලස්සනයි','ස්තුතියි','පුංචි','ළමයි','පාඩම','වැස්ස','වහිනවා','කොළඹ','බඩගිනියි','ගන්නවා','ඉන්නවා','යනවා','කියවනවා','පිපෙනවා','හෙට','අපේ','මගේ','මේ','ඉගෙනීම'];
+const SENT_SHORT = [
+  ['මම පොත කියවනවා.','I read the book.'],
+  ['අම්මා ගෙදර ඉන්නවා.','Mother is at home.'],
+  ['අපි ඉස්කෝලේ යනවා.','We go to school.'],
+  ['මල් ලස්සනයි.','The flowers are beautiful.'],
+  ['මට බඩගිනියි.','I am hungry.'],
+  ['මේ මගේ පොත.','This is my book.'],
+  ['ඔබට ස්තුතියි.','Thank you.'],
+  ['වැස්ස වහිනවා.','It is raining.'],
+  ['අපි වතුර බොනවා.','We drink water.'],
+  ['මම ගමට යනවා.','I am going to the village.']
+];
+const SENT_LONG = [
+  ['ගස් වල කොළ තියෙනවා.','Trees have leaves.'],
+  ['ළමයි පාඩම ඉගෙන ගන්නවා.','The children are learning the lesson.'],
+  ['අපි හෙට කොළඹ යමු.',"Let's go to Colombo tomorrow."],
+  ['පුංචි මල් පිපෙනවා.','Small flowers are blooming.'],
+  ['කුරුල්ලා ගසේ ඉන්නවා.','The bird is in the tree.'],
+  ['අපේ රට ලස්සනයි.','Our country is beautiful.'],
+  ['තාත්තා උදේ වැඩට යනවා.','Father goes to work in the morning.']
+];
+
+const STAGES = [
+  {name:'Stage 1 · Home row – single keys', lessons:[
+    {id:'1.1', title:'Right hand: J K L ;', desc:'Place your right fingers on J K L ; and type one key at a time. Press Space between letters.', kind:'drill', pool:H_R, size:[1,1], groups:24},
+    {id:'1.2', title:'Left hand: A S D F', desc:'Left fingers on A S D F. The signs shown with ◌ are vowel signs (hal, ispilla, aelapilla, kombuva).', kind:'drill', pool:H_L, size:[1,1], groups:24},
+    {id:'1.3', title:'Index fingers G H + whole row', desc:'Your index fingers also reach G and H. Now the whole home row, one key at a time.', kind:'drill', pool:ALL_HOME, focus:['KeyG','KeyH'], bias:0.35, size:[1,1], groups:28}
+  ]},
+  {name:'Stage 2 · Home row – 2 keys', lessons:[
+    {id:'2.1', title:'Right hand pairs', desc:'Two keys at a time with the right hand (H J K L ;).', kind:'drill', pool:R_HOME, size:[2,2], groups:22},
+    {id:'2.2', title:'Left hand pairs', desc:'Two keys at a time with the left hand (A S D F G).', kind:'drill', pool:L_HOME, size:[2,2], groups:22},
+    {id:'2.3', title:'Both hands pairs', desc:'Alternate hands: one key from each hand in every pair.', kind:'drill', alt:[R_HOME, L_HOME], size:[2,2], groups:22}
+  ]},
+  {name:'Stage 3 · Home row – 3 or more keys', lessons:[
+    {id:'3.1', title:'Right hand: 3–4 keys', desc:'Longer groups with the right hand only.', kind:'drill', pool:R_HOME, size:[3,4], groups:18},
+    {id:'3.2', title:'Left hand: 3–4 keys', desc:'Longer groups with the left hand only.', kind:'drill', pool:L_HOME, size:[3,4], groups:18},
+    {id:'3.3', title:'Both hands: 4–5 keys', desc:'Hands take turns inside each group. Keep a steady rhythm.', kind:'drill', alt:[R_HOME, L_HOME], size:[4,5], groups:16}
+  ]},
+  {name:'Stage 4 · Top row', lessons:[
+    {id:'4.1', title:'Right hand top row', desc:'Reach up with the right hand: Y U I O P [ (with home keys).', kind:'drill', pool:[...R_TOP, ...R_HOME], focus:R_TOP, bias:0.65, size:[1,3], groups:24},
+    {id:'4.2', title:'Left hand top row', desc:'Reach up with the left hand: Q W E R T (with home keys).', kind:'drill', pool:[...L_TOP, ...L_HOME], focus:L_TOP, bias:0.65, size:[1,3], groups:24},
+    {id:'4.3', title:'Top row, both hands', desc:'Alternate hands between the top and home rows.', kind:'drill', alt:[[...R_TOP, ...R_HOME], [...L_TOP, ...L_HOME]], size:[2,4], groups:20}
+  ]},
+  {name:'Stage 5 · Bottom row', lessons:[
+    {id:'5.1', title:'Right hand bottom row', desc:'Reach down with the right hand: N M , . (with home keys).', kind:'drill', pool:[...R_BOT, ...R_HOME], focus:R_BOT, bias:0.65, size:[1,3], groups:24},
+    {id:'5.2', title:'Left hand bottom row', desc:'Reach down with the left hand: Z X C V B (with home keys).', kind:'drill', pool:[...L_BOT, ...L_HOME], focus:L_BOT, bias:0.65, size:[1,3], groups:24},
+    {id:'5.3', title:'Bottom row, both hands', desc:'Alternate hands between the bottom and home rows.', kind:'drill', alt:[[...R_BOT, ...R_HOME], [...L_BOT, ...L_HOME]], size:[2,4], groups:20}
+  ]},
+  {name:'Stage 6 · Shift letters', lessons:[
+    {id:'6.1', title:'Shift: home row letters', desc:'Hold the Shift key on the opposite hand. Left-hand keys use right Shift, right-hand keys use left Shift.', kind:'drill', shift:true, pool:['KeyA','KeyS','KeyD','KeyF','KeyG','KeyK','KeyL','Semicolon'], size:[1,2], groups:22},
+    {id:'6.2', title:'Shift: top row letters', desc:'Shifted letters on the top row.', kind:'drill', shift:true, pool:[...L_TOP, ...R_TOP], size:[1,2], groups:22},
+    {id:'6.3', title:'Shift: bottom row letters', desc:'Shifted letters on the bottom row.', kind:'drill', shift:true, pool:['KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period'], size:[1,2], groups:22},
+    {id:'6.4', title:'Normal + Shift mixed', desc:'All letter keys, some with Shift and some without.', kind:'drill', mix:true, pool:ALL_LETTER_KEYS, size:[2,4], groups:20}
+  ]},
+  {name:'Stage 7 · Words', lessons:[
+    {id:'7.1', title:'Easy words', desc:'Short, common Sinhala words. Remember: the kombuva (ෙ) key is pressed BEFORE the consonant.', kind:'words', list:()=>WORDS_EASY, count:12},
+    {id:'7.2', title:'Longer words', desc:'Words with several vowel signs and hal (්).', kind:'words', list:()=>WORDS_MORE, count:12},
+    {id:'7.3', title:'Word mix', desc:'A random mix of all practice words.', kind:'words', list:()=>[...WORDS_EASY, ...WORDS_MORE], count:16}
+  ]},
+  {name:'Stage 8 · Sentences', lessons:[
+    {id:'8.1', title:'Short sentences', desc:'Type each sentence, including the full stop (the apostrophe key). Press Space at the end of each line.', kind:'sentences', list:()=>SENT_SHORT, count:4},
+    {id:'8.2', title:'Longer sentences', desc:'A few longer sentences. Keep your eyes on the text, not on the keys.', kind:'sentences', list:()=>SENT_LONG, count:4},
+    {id:'8.3', title:'Sentence marathon', desc:'Six random sentences for endurance.', kind:'sentences', list:()=>[...SENT_SHORT, ...SENT_LONG], count:6}
+  ]}
+];
+const ALL_LESSONS = STAGES.flatMap(s => s.lessons.map(l => Object.assign({stage:s.name}, l)));
+
+const rnd = (a,b) => a + Math.floor(Math.random() * (b - a + 1));
+const choice = arr => arr[Math.floor(Math.random() * arr.length)];
+function pickN(arr, n){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, Math.min(n, a.length));
+}
+function chunk(arr, n){ const o = []; for (let i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n)); return o; }
+
+function genDrill(l){
+  const words = []; let prev = null; let side = Math.random() < 0.5 ? 0 : 1;
+  for (let g = 0; g < l.groups; g++){
+    const n = rnd(l.size[0], l.size[1]), w = [];
+    for (let i = 0; i < n; i++){
+      let ch = null, tries = 0;
+      do {
+        let codes;
+        if (l.alt){ codes = l.alt[side]; } else if (l.focus && Math.random() < (l.bias || 0.6)){ codes = l.focus; } else { codes = l.pool; }
+        const code = choice(codes);
+        const hasShift = !!KEYMAP[code][1];
+        const shift = l.mix ? (hasShift && Math.random() < 0.5) : !!l.shift;
+        ch = KEYMAP[code][shift ? 1 : 0];
+        tries++;
+      } while ((ch == null || ch === prev) && tries < 12);
+      if (l.alt) side ^= 1;
+      w.push(ch); prev = ch;
+    }
+    words.push(w);
+  }
+  const per = {1:10, 2:7, 3:5, 4:4, 5:4}[l.size[1]] || 5;
+  return chunk(words, per).map(c => ({words:c}));
+}
+
+function makeLines(l){
+  if (l.kind === 'drill') return genDrill(l);
+  if (l.kind === 'words') return chunk(pickN(l.list(), l.count), 4).map(c => ({words:c}));
+  return pickN(l.list(), l.count).map(([si, en]) => ({words:si.split(' '), gloss:en}));
+}
+
+function buildRun(lines, drill){
+  const strokes = [], clusters = [], model = [];
+  const totalWords = lines.reduce((a, l) => a + l.words.length, 0);
+  let wcount = 0;
+  lines.forEach(ln => {
+    const items = [];
+    ln.words.forEach(w => {
+      const units = drill ? w : (w.match(CLUSTER_RE) || []);
+      const uc = [];
+      units.forEach(u => {
+        const st = drill ? [Object.assign({}, REV[u])] : strokesFor(u);
+        const c = {text:u, start:strokes.length, end:strokes.length + st.length, type:'cl'};
+        strokes.push(...st); clusters.push(c); uc.push(c);
+      });
+      items.push({type:'word', units:uc});
+      wcount++;
+      if (wcount < totalWords){
+        const sp = {text:' ', start:strokes.length, end:strokes.length + 1, type:'sp'};
+        strokes.push(Object.assign({}, REV[' '])); clusters.push(sp); items.push({type:'sp', c:sp});
+      }
+    });
+    model.push({items, gloss:ln.gloss});
+  });
+  return {strokes, clusters, model, drill, idx:0, correct:0, errors:0, started:false, t0:0, finished:false, elapsed:0};
+}
+
+function keyLabel(s){
+  if (s.code === 'Space') return 'Space';
+  const map = {Semicolon:';', Quote:"'", Comma:',', Period:'.', Slash:'/', BracketLeft:'[', BracketRight:']'};
+  const base = map[s.code] || s.code.replace('Key','');
+  return (s.shift ? '⇧' : '') + base;
+}
+const showCh = ch => isMark(ch) ? '◌' + ch : ch;
+
+if (typeof module !== 'undefined'){
+  module.exports = {KEYMAP, REV, FINGER, strokesFor, compose, STAGES, ALL_LESSONS, makeLines, buildRun, CLUSTER_RE, WORDS_EASY, WORDS_MORE, SENT_SHORT, SENT_LONG, isMark};
+}
+
+/* ================= USER INTERFACE ================= */
+if (typeof document !== 'undefined'){
+(function(){
+  const $ = s => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(_) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} };
+
+  const settings = Object.assign({kb:true, hints:true, sound:true}, load('siTutor_settings', {}));
+  const progress = load('siTutor_progress', {});
+  let current = null, run = null, timer = null, modalOpen = false, audio = null;
+  const keyEls = {};
+
+  /* ---- keyboard ---- */
+  const KB_ROWS = [
+    [['Backquote','`'],['Digit1','1'],['Digit2','2'],['Digit3','3'],['Digit4','4'],['Digit5','5'],['Digit6','6'],['Digit7','7'],['Digit8','8'],['Digit9','9'],['Digit0','0'],['Minus','-'],['Equal','='],['Backspace','⌫',2]],
+    [['Tab','Tab',1.5],['KeyQ','Q'],['KeyW','W'],['KeyE','E'],['KeyR','R'],['KeyT','T'],['KeyY','Y'],['KeyU','U'],['KeyI','I'],['KeyO','O'],['KeyP','P'],['BracketLeft','['],['BracketRight',']'],['Backslash','\\',1.5]],
+    [['CapsLock','Caps',1.8],['KeyA','A'],['KeyS','S'],['KeyD','D'],['KeyF','F'],['KeyG','G'],['KeyH','H'],['KeyJ','J'],['KeyK','K'],['KeyL','L'],['Semicolon',';'],['Quote',"'"],['Enter','Enter',2.2]],
+    [['ShiftLeft','Shift',2.3],['KeyZ','Z'],['KeyX','X'],['KeyC','C'],['KeyV','V'],['KeyB','B'],['KeyN','N'],['KeyM','M'],['Comma',','],['Period','.'],['Slash','/'],['ShiftRight','Shift',2.7]],
+    [['Space','Space',8]]
+  ];
+  function buildKeyboard(){
+    const kb = $('#kb'); kb.innerHTML = '';
+    KB_ROWS.forEach(r => {
+      const row = el('div', 'krow');
+      r.forEach(([code, label, w]) => {
+        const k = el('div', 'key'); k.style.flexGrow = w || 1; k.dataset.code = code;
+        if (FINGER[code]) k.classList.add('f-' + FINGER[code]);
+        const pair = KEYMAP[code];
+        if (pair){
+          k.appendChild(el('span', 'lat', label));
+          if (pair[1]) k.appendChild(el('span', 'sh', showCh(pair[1])));
+          k.appendChild(el('span', 'un', showCh(pair[0])));
+        } else {
+          k.classList.add('plain'); k.textContent = label;
+        }
+        if (code === 'KeyF' || code === 'KeyJ') k.classList.add('bump');
+        keyEls[code] = k; row.appendChild(k);
+      });
+      kb.appendChild(row);
+    });
+    const lg = $('#legend'); lg.innerHTML = '';
+    Object.keys(FINGER_NAME).forEach(f => {
+      const s = el('span'); const i = el('i'); i.style.background = 'var(' + FINGER_VAR[f] + ')';
+      s.appendChild(i); s.appendChild(document.createTextNode(FINGER_NAME[f])); lg.appendChild(s);
+    });
+  }
+
+  /* ---- sidebar ---- */
+  function renderSide(){
+    const side = $('#side'); side.innerHTML = '';
+    STAGES.forEach(st => {
+      side.appendChild(el('h3', 'stage', st.name));
+      st.lessons.forEach(l => {
+        const b = el('button', 'lesson-btn'); b.dataset.id = l.id;
+        const p = progress[l.id];
+        b.appendChild(el('span', 'lid', l.id));
+        b.appendChild(el('span', 'lt', l.title));
+        b.appendChild(el('span', 'ls', p ? '★'.repeat(p.stars) + '☆'.repeat(3 - p.stars) : ''));
+        if (current && current.id === l.id) b.classList.add('active');
+        b.onclick = () => { b.blur(); startLesson(l.id); };
+        side.appendChild(b);
+      });
+    });
+  }
+
+  /* ---- practice area ---- */
+  function renderPractice(){
+    const area = $('#practice'); area.innerHTML = '';
+    area.classList.toggle('drill', run.drill);
+    run.model.forEach(ln => {
+      const line = el('div', 'line');
+      ln.items.forEach(it => {
+        if (it.type === 'word'){
+          const w = el('span', 'word');
+          it.units.forEach(c => {
+            const s = el('span', 'cl');
+            if (run.drill){
+              s.appendChild(document.createTextNode(showCh(c.text)));
+              s.appendChild(el('i', '', keyLabel(run.strokes[c.start])));
+            } else { s.textContent = c.text; }
+            c.el = s; w.appendChild(s);
+          });
+          line.appendChild(w);
+        } else {
+          const s = el('span', 'sp', '␣'); it.c.el = s; line.appendChild(s);
+        }
+      });
+      if (ln.gloss) line.appendChild(el('div', 'gloss', ln.gloss));
+      ln.el = line; area.appendChild(line);
+    });
+    $('#echoWrap').style.display = run.drill ? 'none' : '';
+  }
+
+  function updateUI(){
+    if (!run) return;
+    const idx = run.idx;
+    run.clusters.forEach(c => {
+      c.el.classList.toggle('done', idx >= c.end);
+      c.el.classList.toggle('cur', !run.finished && idx >= c.start && idx < c.end);
+    });
+    run.model.forEach(ln => {
+      const cur = !run.finished && ln.items.some(it => { const cs = it.type === 'word' ? it.units : [it.c]; return cs.some(c => idx >= c.start && idx < c.end); });
+      ln.el.classList.toggle('active', cur);
+    });
+    $('#pbar').style.width = (100 * idx / run.strokes.length) + '%';
+    if (!run.drill) $('#echo').textContent = compose(run.strokes.slice(0, idx).map(s => s.ch));
+    renderStats(); updateNext();
+  }
+
+  function renderStats(){
+    const t = Math.floor(run.elapsed);
+    $('#sTime').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    $('#sSpeed').textContent = run.elapsed > 3 ? Math.round(run.correct / 5 / (run.elapsed / 60)) : '–';
+    const tot = run.correct + run.errors;
+    $('#sAcc').textContent = (tot ? Math.round(100 * run.correct / tot) : 100) + '%';
+    $('#sErr').textContent = run.errors;
+  }
+
+  function updateNext(){
+    Object.values(keyEls).forEach(k => k.classList.remove('next'));
+    const box = $('#nextkey'); box.innerHTML = '';
+    if (!run || run.finished) return;
+    const s = run.strokes[run.idx];
+    const f = FINGER[s.code];
+    if (keyEls[s.code]) keyEls[s.code].classList.add('next');
+    let shiftCode = null;
+    if (s.shift){ shiftCode = isRightHand(s.code) ? 'ShiftLeft' : 'ShiftRight'; keyEls[shiftCode].classList.add('next'); }
+    box.appendChild(el('div', 'big', s.code === 'Space' ? 'Space' : keyLabel(Object.assign({}, s, {shift:false}))));
+    if (s.code !== 'Space') box.appendChild(el('div', 'si', showCh(s.ch)));
+    const fi = el('div', 'fi'); const dot = el('span', 'dot'); dot.style.background = 'var(' + FINGER_VAR[f] + ')';
+    fi.appendChild(dot); fi.appendChild(document.createTextNode(FINGER_NAME[f])); box.appendChild(fi);
+    if (shiftCode) box.appendChild(el('div', 'shift', 'Hold ' + (shiftCode === 'ShiftLeft' ? 'left' : 'right') + ' Shift'));
+  }
+
+  /* ---- lesson flow ---- */
+  function startLesson(id){
+    current = ALL_LESSONS.find(l => l.id === id) || ALL_LESSONS[0];
+    run = buildRun(makeLines(current), current.kind === 'drill');
+    clearInterval(timer); timer = null;
+    closeModal();
+    $('#crumb').textContent = current.stage;
+    $('#lTitle').textContent = current.id + ' · ' + current.title;
+    $('#lDesc').textContent = current.desc;
+    $('#msg').textContent = ''; $('#echo').textContent = '';
+    $('#pbar').style.width = '0%';
+    $('#startHint').style.display = '';
+    renderPractice(); updateUI(); renderSide();
+    save('siTutor_last', current.id);
+  }
+  const nextLessonId = () => { const i = ALL_LESSONS.findIndex(l => l.id === current.id); return ALL_LESSONS[Math.min(i + 1, ALL_LESSONS.length - 1)].id; };
+
+  function beep(){
+    if (!settings.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'square'; o.frequency.value = 170; g.gain.value = 0.04;
+      o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.08);
+    } catch(_) {}
+  }
+  let msgTimer = null;
+  function say(t){ $('#msg').textContent = t; clearTimeout(msgTimer); msgTimer = setTimeout(() => { $('#msg').textContent = ''; }, 1600); }
+
+  function handleStroke(code, shiftKey){
+    if (!run.started){
+      run.started = true; run.t0 = performance.now(); $('#startHint').style.display = 'none';
+      timer = setInterval(() => { if (run && run.started && !run.finished){ run.elapsed = (performance.now() - run.t0) / 1000; renderStats(); } }, 250);
+    }
+    const exp = run.strokes[run.idx];
+    const ok = code === exp.code && (code === 'Space' || shiftKey === exp.shift);
+    if (ok){
+      run.idx++; run.correct++;
+      if (run.idx >= run.strokes.length){ finish(); return; }
+    } else {
+      run.errors++; beep();
+      if (keyEls[code]){ keyEls[code].classList.add('err'); setTimeout(() => keyEls[code].classList.remove('err'), 250); }
+      const cur = run.clusters.find(c => run.idx >= c.start && run.idx < c.end);
+      if (cur){ cur.el.classList.remove('shake'); void cur.el.offsetWidth; cur.el.classList.add('shake'); }
+      if (code === exp.code) say(exp.shift ? 'Hold the Shift key on the other hand.' : 'Release the Shift key.');
+      else say('Look for the red key: ' + (exp.code === 'Space' ? 'Space' : keyLabel(exp)));
+    }
+    updateUI();
+  }
+
+  function finish(){
+    run.finished = true; clearInterval(timer);
+    run.elapsed = Math.max((performance.now() - run.t0) / 1000, 0.1);
+    updateUI();
+    const tot = run.correct + run.errors;
+    const acc = Math.round(100 * run.correct / tot);
+    const wpm = Math.round(run.correct / 5 / (run.elapsed / 60));
+    const stars = acc >= 97 ? 3 : acc >= 92 ? 2 : acc >= 85 ? 1 : 0;
+    const prev = progress[current.id] || {stars:0, acc:0, wpm:0};
+    progress[current.id] = {stars:Math.max(prev.stars, stars), acc:Math.max(prev.acc, acc), wpm:Math.max(prev.wpm, wpm)};
+    save('siTutor_progress', progress); renderSide();
+    const pass = stars > 0, t = Math.round(run.elapsed);
+    $('#mTitle').textContent = pass ? '🎉 Lesson complete!' : '🌱 Almost there';
+    $('#mStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('#mSpeed').textContent = wpm; $('#mAcc').textContent = acc + '%';
+    $('#mTime').textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    $('#mText').textContent = pass ? 'Great job! Accuracy first, speed will follow.' : 'Aim for at least 85% accuracy to pass. Slow down and try again.';
+    setTimeout(() => { $('#modal').hidden = false; modalOpen = true; }, 250);
+  }
+  function closeModal(){ $('#modal').hidden = true; modalOpen = false; }
+
+  /* ---- keyboard events ---- */
+  const TYPABLE = new Set(Object.keys(KEYMAP).concat(['Space']));
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (modalOpen){
+      if (e.key === 'Enter'){ e.preventDefault(); startLesson(nextLessonId()); }
+      else if (e.key === 'Escape'){ e.preventDefault(); startLesson(current.id); }
+      return;
+    }
+    if (document.activeElement && document.activeElement !== document.body && /^(BUTTON|INPUT|SELECT|SUMMARY)$/.test(document.activeElement.tagName)) document.activeElement.blur();
+    if (keyEls[e.code]) keyEls[e.code].classList.add('down');
+    if (e.code === 'Escape'){ e.preventDefault(); startLesson(current.id); return; }
+    if (!TYPABLE.has(e.code) || !run || run.finished) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    handleStroke(e.code, e.shiftKey);
+  });
+  window.addEventListener('keyup', e => { if (keyEls[e.code]) keyEls[e.code].classList.remove('down'); });
+  window.addEventListener('blur', () => Object.values(keyEls).forEach(k => k.classList.remove('down')));
+
+  /* ---- settings & buttons ---- */
+  function applySettings(){
+    document.body.classList.toggle('nokb', !settings.kb);
+    document.body.classList.toggle('nohint', !settings.hints);
+    $('#optKb').checked = settings.kb; $('#optHints').checked = settings.hints; $('#optSound').checked = settings.sound;
+  }
+  [['#optKb','kb'],['#optHints','hints'],['#optSound','sound']].forEach(([sel, key]) => {
+    $(sel).addEventListener('change', ev => { settings[key] = ev.target.checked; save('siTutor_settings', settings); applySettings(); ev.target.blur(); });
+  });
+  $('#btnRestart').onclick = e => { e.currentTarget.blur(); startLesson(current.id); };
+  $('#btnNext').onclick = e => { e.currentTarget.blur(); startLesson(nextLessonId()); };
+  $('#mAgain').onclick = () => startLesson(current.id);
+  $('#mNext').onclick = () => startLesson(nextLessonId());
+
+  /* ---- init ---- */
+  buildKeyboard(); applySettings();
+  const last = load('siTutor_last', '1.1');
+  startLesson(ALL_LESSONS.some(l => l.id === last) ? last : '1.1');
+  window.__tutor = {get run(){ return run; }, handleStroke, startLesson};
+})();
+}
+</script>
+</body>
+</html>
