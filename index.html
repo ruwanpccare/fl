@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6c45d9">
+<title>FunLearn – Learn, Play & Shine!</title>
+<style>
+  :root {
+    --purple:#6c45d9; --pink:#ff5da2; --yellow:#ffd84d;
+    --blue:#42c9f5; --green:#52d68a; --ink:#39265f;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; overflow-x:hidden;
+    font-family:"Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 12%, #fff5a8 0 5%, transparent 5.5%),
+      radial-gradient(circle at 88% 18%, #ffc9e2 0 7%, transparent 7.5%),
+      linear-gradient(145deg,#a9edff 0%,#d9c5ff 48%,#ffd5e9 100%);
+  }
+  body:before, body:after {
+    content:""; position:fixed; z-index:-1; border-radius:50%; opacity:.35;
+    filter:blur(2px); pointer-events:none;
+  }
+  body:before { width:260px;height:260px;background:#fff;left:-90px;bottom:8%; }
+  body:after { width:330px;height:330px;background:#fff4a8;right:-130px;top:35%; }
+  .sparkle { position:fixed; color:#fff; font-size:22px; animation:twinkle 2.5s infinite alternate; pointer-events:none; }
+  .s1{top:17%;left:5%}.s2{top:38%;right:6%;animation-delay:.8s}.s3{bottom:12%;left:12%;animation-delay:1.2s}
+  @keyframes twinkle { from{transform:scale(.7) rotate(0);opacity:.45} to{transform:scale(1.3) rotate(25deg);opacity:1} }
+  .topbar {
+    max-width:1100px; margin:auto; padding:18px 22px; display:flex;
+    justify-content:space-between; align-items:center; gap:12px;
+  }
+  .brand { display:flex;align-items:center;gap:10px;font-weight:1000;font-size:clamp(23px,4vw,34px);color:#fff;text-shadow:0 3px 0 #6840c3,0 5px 12px #6840c388; }
+  .brand-icon { width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#ffec70,#ff9e45);display:grid;place-items:center;font-size:29px;box-shadow:0 5px 0 #d97839;transform:rotate(-7deg); }
+  .header-tools { display:flex;align-items:center;gap:10px; }
+  .language-select {
+    border:0;border-radius:30px;padding:11px 13px;background:#fff;color:#6840c3;
+    font-weight:900;cursor:pointer;box-shadow:0 4px 0 #c5b2ef;max-width:145px;
+  }
+  .music-btn {
+    border:0;border-radius:30px;padding:11px 16px;background:#fff;color:#6840c3;
+    font-weight:900;cursor:pointer;box-shadow:0 4px 0 #c5b2ef;transition:.2s;
+  }
+  .music-btn:hover,.language-select:hover { transform:translateY(-2px); }
+  @media(max-width:460px) {
+    .topbar { flex-wrap:wrap; }
+    .header-tools { margin-left:auto; }
+    .language-select { max-width:118px;padding:10px 9px; }
+    .music-btn { padding:10px 12px; }
+  }
+  main { width:min(100% - 28px,1000px);margin:8px auto 48px; }
+  .hero {
+    text-align:center;padding:22px 15px 20px;
+  }
+  .hero h1 { margin:0;font-size:clamp(36px,7vw,66px);line-height:1.05;color:#fff;
+    text-shadow:0 4px 0 #6742bd,0 8px 18px #4b2b9b66; }
+  .hero p { font-size:clamp(16px,2.7vw,21px);font-weight:800;color:#563b8d;margin:14px 0 0; }
+  .trail {
+    margin:25px auto 0;max-width:780px;display:flex;align-items:center;justify-content:center;
+    flex-wrap:wrap;gap:10px;
+  }
+  .trail span { font-size:25px;animation:bob 2s ease-in-out infinite; }
+  .trail span:nth-child(2n){animation-delay:.4s}
+  @keyframes bob { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+  .section-title { text-align:center;font-size:clamp(23px,4vw,31px);font-weight:1000;color:#563b8d;margin:32px 0 18px; }
+  .games { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:820px;margin:0 auto; }
+  .game-card {
+    position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+    min-height:285px;padding:24px 20px 22px;border:5px solid #fff;border-radius:30px;
+    text-decoration:none;color:var(--ink);box-shadow:0 9px 0 #563b8d25,0 15px 25px #50338b22;
+    transition:transform .2s,box-shadow .2s;overflow:hidden;
+  }
+  .game-card:before { content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#ffffff35;top:-105px;right:-65px; }
+  .game-card:hover,.game-card:focus-visible { transform:translateY(-8px) scale(1.02);box-shadow:0 15px 0 #563b8d20,0 22px 30px #50338b30;outline:none; }
+  .typing { background:linear-gradient(145deg,#ffe46b,#ffb94f); }
+  .racing { background:linear-gradient(145deg,#7ce7ff,#59baff); }
+  .game-icon { width:112px;height:112px;border-radius:35px;background:#ffffffd9;display:grid;place-items:center;font-size:66px;box-shadow:0 7px 0 #00000012;margin:0 0 15px;transform:rotate(-4deg); }
+  .racing .game-icon { transform:rotate(4deg); }
+  .game-card h3 { font-size:26px;margin:0 0 8px;font-weight:1000; }
+  .game-card p { font-size:15px;line-height:1.45;font-weight:700;margin:0 0 17px;max-width:260px; }
+  .play {
+    margin-top:auto;display:inline-block;background:#fff;border-radius:25px;padding:10px 24px;
+    font-weight:1000;box-shadow:0 4px 0 #00000018;color:#563b8d;
+  }
+  .tip {
+    margin:28px auto 0;max-width:700px;background:#ffffffc9;border:3px dashed #fff;
+    border-radius:22px;padding:15px 18px;text-align:center;font-weight:800;color:#5d438e;
+  }
+  .tip strong { color:#e64d94; }
+  footer { text-align:center;padding:0 15px 25px;color:#5b4686;font-weight:800;font-size:14px; }
+  .candy { position:fixed;bottom:-55px;font-size:28px;opacity:.7;pointer-events:none;animation:floatUp linear infinite;z-index:-1; }
+  @keyframes floatUp { to{transform:translateY(-115vh) rotate(360deg);opacity:0} }
+  @media(max-width:600px) {
+    .topbar{padding:14px}.brand{font-size:24px}.brand-icon{width:42px;height:42px}
+    .games{grid-template-columns:1fr;max-width:390px;gap:17px}
+    .game-card{min-height:255px;padding:20px}
+    .hero{padding-top:20px}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="sparkle s1">✦</div><div class="sparkle s2">✧</div><div class="sparkle s3">✦</div>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon">🍭</span><span>FunLearn</span></div>
+  <div class="header-tools">
+    <select class="language-select" id="languageSelect" aria-label="Choose language">
+      <option value="en" selected>🌐 English</option>
+      <option value="si">🌐 සිංහල</option>
+      <option value="ta">🌐 தமிழ்</option>
+    </select>
+    <button class="music-btn" id="musicToggle" type="button" aria-pressed="true">🎵 Music: ON</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 id="heroTitle">Learn, Play &amp; Shine!</h1>
+    <p id="heroSubtitle">🌈 Every day is a new adventure. Let's have fun learning! 🌈</p>
+    <div class="trail" aria-label="A trail of fun rewards">
+      <span>⭐</span><span>🍬</span><span>💎</span><span>🍭</span><span>🏆</span>
+    </div>
+  </section>
+
+  <h2 class="section-title" id="adventureTitle">🚀 Choose Your Adventure!</h2>
+  <section class="games">
+    <a class="game-card typing" href="tt.html">
+      <div class="game-icon" aria-hidden="true">⌨️</div>
+      <h3 id="typingTitle">Typing Tutor</h3>
+      <p id="typingDescription">Tap, type and become a keyboard superstar!</p>
+      <span class="play" id="typingPlay">PLAY NOW ✨</span>
+    </a>
+    <a class="game-card racing" href="mcar.html">
+      <div class="game-icon" aria-hidden="true">🏎️</div>
+      <h3 id="racingTitle">Car Race</h3>
+      <p id="racingDescription">Ready, set, go! Race your way to a new high score!</p>
+      <span class="play" id="racingPlay">LET'S RACE 🏁</span>
+    </a>
+  </section>
+
+  <div class="tip" id="dailyTip">💡 <strong>FunLearn Challenge:</strong> Try a little every day. You are amazing, and you can do it! 💖</div>
+</main>
+<footer id="pageFooter">Made for curious minds • Keep learning, keep smiling! 🌟</footer>
+
+<script>
+
+  // Page translations. English is the default language.
+  const pageText = {
+    en: {
+      heroTitle: "Learn, Play & Shine!",
+      heroSubtitle: "🌈 Every day is a new adventure. Let's have fun learning! 🌈",
+      adventureTitle: "🚀 Choose Your Adventure!",
+      typingTitle: "Typing Tutor",
+      typingDescription: "Tap, type and become a keyboard superstar!",
+      typingPlay: "PLAY NOW ✨",
+      racingTitle: "Car Race",
+      racingDescription: "Ready, set, go! Race your way to a new high score!",
+      racingPlay: "LET'S RACE 🏁",
+      dailyTip: "💡 <strong>FunLearn Challenge:</strong> Try a little every day. You are amazing, and you can do it! 💖",
+      pageFooter: "Made for curious minds • Keep learning, keep smiling! 🌟",
+      musicOn: "🎵 Music: ON", musicOff: "🔊 Sound: OFF", musicTap: "🔊 Tap to enable sound"
+    },
+    si: {
+      heroTitle: "ඉගෙන ගනිමු, සෙල්ලම් කරමු, දිනමු!",
+      heroSubtitle: "🌈 හැම දවසක්ම අලුත් විනෝදජනක අත්දැකීමක්. සතුටින් ඉගෙන ගනිමු! 🌈",
+      adventureTitle: "🚀 ඔබේ විනෝද චාරිකාව තෝරන්න!",
+      typingTitle: "යතුරු ලියන පුහුණුව",
+      typingDescription: "ටයිප් කරමින් යතුරු පුවරුවේ දක්ෂයෙක් වෙන්න!",
+      typingPlay: "දැන් පටන් ගන්න ✨",
+      racingTitle: "මෝටර් රථ තරගය",
+      racingDescription: "සූදානම්ද? යමු! තරග කරලා ඔබේ හොඳම ලකුණ ලබාගන්න!",
+      racingPlay: "තරගයට එක්වන්න 🏁",
+      dailyTip: "💡 <strong>FunLearn අභියෝගය:</strong> හැමදාම ටිකක් පුහුණු වන්න. ඔබට පුළුවන්! 💖",
+      pageFooter: "කුතුහලයෙන් පිරුණු දරුවන් වෙනුවෙන් • දිගටම ඉගෙන ගන්න, සිනාසෙන්න! 🌟",
+      musicOn: "🎵 සංගීතය: ON", musicOff: "🔊 ශබ්දය: OFF", musicTap: "🔊 ශබ්දය ඇරඹීමට ස්පර්ශ කරන්න"
+    },
+    ta: {
+      heroTitle: "கற்போம், விளையாடுவோம், வெல்வோம்!",
+      heroSubtitle: "🌈 ஒவ்வொரு நாளும் ஒரு புதிய சாகசம். மகிழ்ச்சியுடன் கற்போம்! 🌈",
+      adventureTitle: "🚀 உங்கள் சாகசத்தைத் தேர்ந்தெடுங்கள்!",
+      typingTitle: "தட்டச்சுப் பயிற்சி",
+      typingDescription: "தட்டச்சு செய்து விசைப்பலகை நட்சத்திரமாகுங்கள்!",
+      typingPlay: "இப்போதே விளையாடுங்கள் ✨",
+      racingTitle: "கார் பந்தயம்",
+      racingDescription: "தயாரா? தொடங்கலாம்! பந்தயமிட்டு உங்கள் சிறந்த மதிப்பெண்ணைப் பெறுங்கள்!",
+      racingPlay: "பந்தயத்தில் சேருங்கள் 🏁",
+      dailyTip: "💡 <strong>FunLearn சவால்:</strong> தினமும் சிறிது பயிற்சி செய்யுங்கள். உங்களால் முடியும்! 💖",
+      pageFooter: "ஆர்வமுள்ள குழந்தைகளுக்காக • தொடர்ந்து கற்றுக்கொள்ளுங்கள், மகிழ்ச்சியாக இருங்கள்! 🌟",
+      musicOn: "🎵 இசை: ON", musicOff: "🔊 ஒலி: OFF", musicTap: "🔊 ஒலியை இயக்கத் தொடவும்"
+    }
+  };
+
+  let currentLanguage = "en";
+  function setLanguage(language) {
+    currentLanguage = pageText[language] ? language : "en";
+    document.documentElement.lang = currentLanguage;
+    for (const [id, value] of Object.entries(pageText[currentLanguage])) {
+      if (id.startsWith("music")) continue;
+      const element = document.getElementById(id);
+      if (element) {
+        if (id === "dailyTip") element.innerHTML = value;
+        else element.textContent = value;
+      }
+    }
+    updateMusicButton();
+  }
+  document.getElementById("languageSelect").addEventListener("change", event => {
+    setLanguage(event.target.value);
+  });
+
+  // A light, cheerful tune generated by the browser. No external audio file is needed.
+  let audioContext = null, musicTimer = null, musicOn = false, noteIndex = 0;
+  const melody = [523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];
+  function playNote() {
+    if (!audioContext || !musicOn) return;
+    const now = audioContext.currentTime;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.type = "sine";
+    osc.frequency.value = melody[noteIndex % melody.length];
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    osc.connect(gain); gain.connect(audioContext.destination);
+    osc.start(now); osc.stop(now + 0.3);
+    noteIndex++;
+  }
+  async function startMusic() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioContext) audioContext = new AudioCtx();
+    if (audioContext.state === "suspended") await audioContext.resume();
+    musicOn = true;
+    playNote();
+    musicTimer = window.setInterval(playNote, 340);
+    updateMusicButton();
+  }
+  function stopMusic() {
+    musicOn = false;
+    if (musicTimer) window.clearInterval(musicTimer);
+    musicTimer = null;
+    updateMusicButton();
+  }
+  function updateMusicButton() {
+    const btn = document.getElementById("musicToggle");
+    const words = pageText[currentLanguage];
+    btn.textContent = musicOn ? words.musicOn : (audioContext ? words.musicOff : words.musicTap);
+    btn.setAttribute("aria-pressed", String(musicOn));
+  }
+  document.getElementById("musicToggle").addEventListener("click", async () => {
+    if (musicOn) stopMusic();
+    else { try { await startMusic(); } catch (e) { stopMusic(); } }
+  });
+
+  // Try audible autoplay when the page opens. If the browser blocks it,
+  // start on the child's first interaction anywhere on the page.
+  window.addEventListener("load", () => {
+    startMusic().catch(() => updateMusicButton());
+  });
+  const startAfterFirstInteraction = async () => {
+    if (musicOn) return;
+    try { await startMusic(); } catch (e) { updateMusicButton(); }
+    if (musicOn) {
+      document.removeEventListener("pointerdown", startAfterFirstInteraction);
+      document.removeEventListener("keydown", startAfterFirstInteraction);
+      document.removeEventListener("touchstart", startAfterFirstInteraction);
+    }
+  };
+  document.addEventListener("pointerdown", startAfterFirstInteraction);
+  document.addEventListener("keydown", startAfterFirstInteraction);
+  document.addEventListener("touchstart", startAfterFirstInteraction, { passive: true });
+
+  // English is selected by default.
+  setLanguage("en");
+
+  // Floating candy decorations
+  const sweets = ["🍬","🍭","⭐","🍓","💎"];
+  for (let i = 0; i < 12; i++) {
+    const item = document.createElement("span");
+    item.className = "candy";
+    item.textContent = sweets[i % sweets.length];
+    item.style.left = (Math.random() * 100) + "vw";
+    item.style.animationDuration = (12 + Math.random() * 13) + "s";
+    item.style.animationDelay = (-Math.random() * 20) + "s";
+    document.body.appendChild(item);
+  }
+</script>
+</body>
+</html>
